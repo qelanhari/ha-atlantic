@@ -92,7 +92,12 @@ class OverkizEntity(CoordinatorEntity[OverkizDataUpdateCoordinator]):
             else None
         )
 
-        device_info = DeviceInfo(
+        # Passed to the constructor: item assignment on a DeviceInfo is deprecated
+        # (HA 2026.12, removed in 2027.12).
+        optional: dict[str, str] = {}
+        if (gateway_device_id := self._gateway_device_id()) is not None:
+            optional["via_device_id"] = gateway_device_id
+        return DeviceInfo(
             identifiers={(DOMAIN, self.executor.base_device_url)},
             name=self.device.label,
             manufacturer=str(manufacturer),
@@ -105,10 +110,8 @@ class OverkizEntity(CoordinatorEntity[OverkizDataUpdateCoordinator]):
             hw_version=self.device.controllable_name,
             suggested_area=suggested_area,
             configuration_url=self.coordinator.client.server_config.configuration_url,
+            **optional,
         )
-        if (gateway_device_id := self._gateway_device_id()) is not None:
-            device_info["via_device_id"] = gateway_device_id
-        return device_info
 
     def _gateway_device_id(self) -> str | None:
         """Registry id of the gateway this device hangs off, if registered.

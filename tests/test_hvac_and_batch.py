@@ -8,7 +8,7 @@ from freezegun.api import FrozenDateTimeFactory
 from pyoverkiz.enums import OverkizCommand
 from pyoverkiz.exceptions import BaseOverkizError, ExecutionQueueFullError
 from pyoverkiz.models import Command
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
+from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.atlantic_zone_control.const import COMMAND_DEBOUNCE
 from homeassistant.components.climate import HVACMode

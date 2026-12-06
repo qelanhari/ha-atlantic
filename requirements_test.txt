@@ -1,3 +1,4 @@
-# 0.13.367 ships HA 2026.9.x, the first harness at or above the integration's
-# declared minimum (2026.8.0). Needs Python 3.14.
-pytest-homeassistant-custom-component>=0.13.367
+# pytest-homeassistant tracks HA core version for version (the old
+# pytest-homeassistant-custom-component stopped at 2026.10.4). Python 3.14.4:
+# on 3.14.3 the recorder fixtures crash.
+pytest-homeassistant>=2026.12.0

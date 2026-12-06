@@ -17,7 +17,7 @@ uv pip install --python .venv -r requirements_test.txt "pyoverkiz>=2.1.0,<3.0.0"
 .venv/bin/ruff check custom_components/ tests/
 ```
 
-The test harness (`pytest-homeassistant-custom-component`) pins its own HA version; keep it at
+The test harness (`pytest-homeassistant`, same version as HA core; Python 3.14.4) pins its own HA version; keep it at
 or above the integration's declared minimum, or APIs the integration relies on (e.g.
 `dr.async_get_device_id_by_identifier`) are missing and every entity test fails at setup.
 

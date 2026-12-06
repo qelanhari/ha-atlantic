@@ -9,7 +9,7 @@ from pyoverkiz.enums import EventName, ExecutionState, FailureType
 from pyoverkiz.exceptions import BaseOverkizError
 from pyoverkiz.models import ExecutionStateChangedEvent
 import pytest
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
+from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.atlantic_zone_control.const import (
     COMMAND_DEBOUNCE,

@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 from freezegun.api import FrozenDateTimeFactory
 from pyoverkiz.enums import DataType
 from pyoverkiz.models import State
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
+from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.atlantic_zone_control.const import (
     RECONCILE_INTERVAL,

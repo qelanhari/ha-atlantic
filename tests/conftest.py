@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from pyoverkiz.converter import converter
 from pyoverkiz.models import Device
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.atlantic_zone_control.const import DOMAIN
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME

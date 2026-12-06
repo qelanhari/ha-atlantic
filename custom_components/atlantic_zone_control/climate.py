@@ -81,7 +81,7 @@ async def async_setup_entry(
 class AtlanticPassAPCZoneControl(OptimisticStateMixin, OverkizEntity, ClimateEntity):
     """Representation of Atlantic Pass APC Zone Control (system mode)."""
 
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_supported_features = (
         ClimateEntityFeature.TURN_OFF | ClimateEntityFeature.TURN_ON
     )
@@ -194,7 +194,7 @@ class AtlanticPassAPCZoneControlZone(
 ):
     """An Atlantic Pass APC zone (simplified: AUTO/OFF plus a single setpoint)."""
 
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_target_temperature_step = PRECISION_HALVES
     _attr_hvac_modes = [HVACMode.AUTO, HVACMode.OFF]
     _attr_supported_features = (
@@ -245,7 +245,7 @@ class AtlanticPassAPCZoneControlZone(
         return self._zone_control_mode == OverkizCommandParam.COOLING
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current temperature from the linked sensor."""
         # Temperature sensor is at device index + 1
         if self.index_device_url:
@@ -279,7 +279,7 @@ class AtlanticPassAPCZoneControlZone(
         return None
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return target temperature based on zone control mode."""
         optimistic = self._get_optimistic("temperature")
         if optimistic is not None:
