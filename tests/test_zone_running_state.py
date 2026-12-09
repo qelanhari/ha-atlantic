@@ -49,8 +49,10 @@ def mode_and_action(hass: HomeAssistant) -> tuple[str, str]:
 async def test_on_zone_is_running(
     hass: HomeAssistant, config_entry, mock_client: MagicMock
 ) -> None:
-    """OnOff on: the zone is on and conditioning."""
-    await setup_with(hass, config_entry, mock_client, cooling_on_off="on")
+    """OnOff on, its room above the setpoint: the zone is on and cooling."""
+    await setup_with(
+        hass, config_entry, mock_client, cooling_on_off="on", temperature=25.0
+    )
 
     assert mode_and_action(hass) == (HVACMode.AUTO, HVACAction.COOLING)
 
@@ -134,3 +136,35 @@ async def test_heating_mode_uses_the_heating_on_off(
     )
 
     assert hass.states.get(ZONE).state == HVACMode.OFF
+
+
+async def test_a_zone_at_its_setpoint_rests(
+    hass: HomeAssistant, config_entry, mock_client: MagicMock
+) -> None:
+    """2026-12-09: rooms read `heating` 2-6 °C above their setpoint."""
+    await setup_with(
+        hass,
+        config_entry,
+        mock_client,
+        operating_mode="heating",
+        heating_on_off="on",
+        temperature=21.0,
+    )
+
+    assert mode_and_action(hass) == (HVACMode.AUTO, HVACAction.IDLE)
+
+
+async def test_a_zone_past_its_differential_heats(
+    hass: HomeAssistant, config_entry, mock_client: MagicMock
+) -> None:
+    """0.6 °C under its 19 °C setpoint, the zone calls for heat."""
+    await setup_with(
+        hass,
+        config_entry,
+        mock_client,
+        operating_mode="heating",
+        heating_on_off="on",
+        temperature=18.4,
+    )
+
+    assert mode_and_action(hass) == (HVACMode.AUTO, HVACAction.HEATING)

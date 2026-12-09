@@ -66,6 +66,7 @@ def build_devices(
     cooling_on_off: str = "on",
     heating_profile: str = "stop",
     heating_on_off: str = "off",
+    temperature: float = 23.4,
 ) -> list[Device]:
     """Build a zone control, one zone, and its temperature sensor.
 
@@ -114,7 +115,7 @@ def build_devices(
             SENSOR_URL,
             "Salon Temperature",
             "TemperatureSensor",
-            {"core:TemperatureState": (2, 23.4)},
+            {"core:TemperatureState": (2, temperature)},
             [],
         ),
     ]

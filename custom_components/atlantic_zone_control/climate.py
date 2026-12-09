@@ -52,6 +52,33 @@ OVERKIZ_TO_HVAC_ACTION: dict[str, HVACAction] = {
 ZONE_CONTROL_DEVICE_INDEX = 1
 
 _LOGGER = logging.getLogger(__name__)
+# When a zone calls, fitted on the clim's own meter (10 days, 2026-12-09):
+# it starts 0.3 °C short of its setpoint and stops 0.2 °C past it — 91 % of
+# minutes agree with the draw, against 79 % for the manual's 0.5 °C
+# differential stopping at the setpoint (Atlantic DT 903 361, §7).
+ZONE_START = 0.3
+ZONE_STOP = 0.2
+
+
+def zone_calling(
+    heating: bool,
+    temperature: float | None,
+    target: float | None,
+    previous: bool | None,
+) -> bool:
+    """Whether a running zone conditions its room, by its own regulation.
+
+    Unread, it is taken to call, as before: the system's mode is all there is.
+    Between its start and its stop, what it did last holds.
+    """
+    if temperature is None or target is None:
+        return True
+    short = target - temperature if heating else temperature - target
+    if short >= ZONE_START - 1e-6:
+        return True
+    if short <= -ZONE_STOP + 1e-6:
+        return False
+    return True if previous is None else previous
 
 
 async def async_setup_entry(
@@ -211,6 +238,8 @@ class AtlanticPassAPCZoneControlZone(
         super().__init__(device_url, coordinator)
 
         self._zone_control_executor: OverkizExecutor | None = None
+        # Whether the zone calls for heat (cold), kept across the differential.
+        self._calling: bool | None = None
 
         if (
             zone_control_device := self.executor.linked_device(
@@ -358,6 +387,19 @@ class AtlanticPassAPCZoneControlZone(
             and self.hvac_mode == HVACMode.OFF
         ):
             return HVACAction.IDLE
+
+        # Overkiz gives no per-zone demand: the system's mode said `heating`
+        # for a room 2-6 °C above its setpoint. Inferred from the zone's own
+        # regulation instead (ZONE_START / ZONE_STOP).
+        if action in (HVACAction.HEATING, HVACAction.COOLING):
+            self._calling = zone_calling(
+                action == HVACAction.HEATING,
+                self.native_current_temperature,
+                self._real_target_temperature,
+                self._calling,
+            )
+            if not self._calling:
+                return HVACAction.IDLE
 
         return action
 
