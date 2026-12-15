@@ -67,6 +67,7 @@ def build_devices(
     heating_profile: str = "stop",
     heating_on_off: str = "off",
     temperature: float = 23.4,
+    error_code: int | None = None,
 ) -> list[Device]:
     """Build a zone control, one zone, and its temperature sensor.
 
@@ -86,7 +87,14 @@ def build_devices(
             ZONE_CONTROL_URL,
             "Zone Control",
             "AtlanticPassAPCZoneControl",
-            {"io:PassAPCOperatingModeState": (3, operating_mode)},
+            {
+                "io:PassAPCOperatingModeState": (3, operating_mode),
+                **(
+                    {}
+                    if error_code is None
+                    else {"core:ErrorCodeState": (1, error_code)}
+                ),
+            },
             ["setPassAPCOperatingMode"],
         ),
         _device(

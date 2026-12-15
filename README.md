@@ -22,6 +22,8 @@ Provides simplified climate control with per-zone temperature management and sys
 |--------|------|-------------|
 | Zone Control | Climate | System-wide mode: Heat / Cool / Auto / Dry / Off |
 | Each Zone (e.g. Salon, Chambre...) | Climate | On/Off + single target temperature |
+| Zone Control error code | Sensor (diagnostic) | `core:ErrorCodeState`; 0 = OK, 211 seen while a room thermostat had flat batteries |
+| Each Zone last temperature change | Sensor (diagnostic, timestamp) | When the room reading last moved, kept across restarts. A thermostat with flat batteries stays *available* and repeats its last value: watch this instead |
 
 ## Requirements
 

@@ -45,6 +45,7 @@ EVENT_COMMAND_FAILED: Final = f"{DOMAIN}_command_failed"
 
 PLATFORMS: list[Platform] = [
     Platform.CLIMATE,
+    Platform.SENSOR,
 ]
 
 IGNORED_OVERKIZ_DEVICES: list[UIWidget] = []
